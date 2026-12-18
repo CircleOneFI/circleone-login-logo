@@ -14,7 +14,7 @@ Kuva haetaan sen lyhytnimen (slug) perusteella. Jos lataat uuden kuvan samalla t
 
 | Vaatimus | Versio |
 |---|---|
-| WordPress | 7.2 tai uudempi, testattu versiolla 7.2 |
+| WordPress | 7.2 tai uudempi |
 | PHP | 8.4 tai uudempi |
 
 ## Logon koko

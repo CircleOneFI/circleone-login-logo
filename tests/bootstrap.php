@@ -129,7 +129,7 @@ function get_plugin_data( string $file, bool $markup = true, bool $translate = t
 		'Name'        => 'CircleOne Login Logo',
 		'Author'      => 'CircleOne',
 		'Description' => 'Logo <kirjautumissivulle>.',
-		'RequiresWP'  => '6.2',
+		'RequiresWP'  => '7.2',
 		'RequiresPHP' => '8.4',
 	);
 }
