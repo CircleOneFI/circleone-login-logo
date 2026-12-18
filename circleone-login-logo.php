@@ -4,8 +4,8 @@
  * Plugin URI:        https://github.com/CircleOneFI/circleone-login-logo
  * Description:       Näyttää kirjautumissivulla sivuston oman logon. Lataa mediakirjastoon kuva nimellä login-logo, muuta ei tarvita.
  * Version:           2.0.0
- * Requires at least: 6.2
- * Requires PHP:      8.1
+ * Requires at least: 7.2
+ * Requires PHP:      8.4
  * Author:            CircleOne
  * Author URI:        https://circleone.fi/
  * License:           GPL-2.0-or-later

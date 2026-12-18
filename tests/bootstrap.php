@@ -130,7 +130,7 @@ function get_plugin_data( string $file, bool $markup = true, bool $translate = t
 		'Author'      => 'CircleOne',
 		'Description' => 'Logo <kirjautumissivulle>.',
 		'RequiresWP'  => '6.2',
-		'RequiresPHP' => '8.1',
+		'RequiresPHP' => '8.4',
 	);
 }
 

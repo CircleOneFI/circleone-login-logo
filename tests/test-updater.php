@@ -173,7 +173,7 @@ test(
 		assert_same( 'CircleOne Login Logo', $info->name );
 		assert_same( '2.1.0', $info->version );
 		assert_same( TEST_PACKAGE, $info->download_link );
-		assert_same( '8.1', $info->requires_php );
+		assert_same( '8.4', $info->requires_php );
 		assert_same( '<p>Korjattu &lt;logo&gt;.</p>', $info->sections['changelog'] );
 		assert_same( '<p>Logo &lt;kirjautumissivulle&gt;.</p>', $info->sections['description'] );
 	}

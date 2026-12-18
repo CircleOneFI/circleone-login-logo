@@ -2,8 +2,8 @@
 Contributors: teemujonkkari
 Tags: login, logo, branding
 Requires at least: 6.2
-Tested up to: 7.0
-Requires PHP: 8.1
+Tested up to: 7.2
+Requires PHP: 8.4
 Stable tag: 2.0.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -37,7 +37,7 @@ Updates come from the GitHub releases and show up on the WordPress Updates page 
 * New `circleone_login_logo_attachment_id` filter for using another image.
 * No PHP warning when there is no login-logo image.
 * Updates from GitHub releases.
-* Requires PHP 8.1 and WordPress 6.2.
+* Requires PHP 8.4 and WordPress 6.2. Tested up to WordPress 7.2.
 * License changed from MIT to GPL-2.0-or-later.
 
 = 1.0 =

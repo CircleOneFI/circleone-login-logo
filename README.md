@@ -2,8 +2,6 @@
 
 WordPress-lisäosa, joka näyttää kirjautumissivulla sivuston oman logon WordPressin logon tilalla. Lisäosassa ei ole asetuksia: logoksi tulee mediakirjaston kuva, jonka nimi on `login-logo`.
 
-Lisäosa tunnettiin aiemmin nimellä Really Simple Login Logo (`rs-login-logo`).
-
 ## Käyttö
 
 1. Lataa `circleone-login-logo.zip` [uusimmasta julkaisusta](https://github.com/CircleOneFI/circleone-login-logo/releases/latest) ja asenna se WordPressin lisäosahallinnasta.
@@ -16,8 +14,8 @@ Kuva haetaan sen lyhytnimen (slug) perusteella. Jos lataat uuden kuvan samalla t
 
 | Vaatimus | Versio |
 |---|---|
-| WordPress | 6.2 tai uudempi |
-| PHP | 8.1 tai uudempi |
+| WordPress | 7.2 tai uudempi, testattu versiolla 7.2 |
+| PHP | 8.4 tai uudempi |
 
 ## Logon koko
 
@@ -59,10 +57,6 @@ Lisäosa hakee päivitykset tämän repon GitHub-julkaisuista. Uusi versio näky
 
 Lisäosa kysyy uusinta julkaisua GitHubin rajapinnasta silloin, kun WordPress tarkistaa päivitykset. Vastaus pidetään muistissa tunnin. Päivitykset-sivun ”Tarkista uudelleen” tyhjentää muistin heti.
 
-## Siirtyminen Really Simple Login Logosta
-
-Asenna tämä lisäosa ja poista vanha `rs-login-logo` käytöstä. Sama `login-logo`-kuva kelpaa sellaisenaan. Vanhassa versiossa logon korkeus oli kiinteä, uudessa se lasketaan kuvasta, joten logo voi näkyä hieman eri kokoisena kuin ennen.
-
 ## Kehitys
 
 Testit ajetaan pelkällä PHP:llä, WordPressiä tai Composeria ei tarvita:
@@ -71,7 +65,7 @@ Testit ajetaan pelkällä PHP:llä, WordPressiä tai Composeria ei tarvita:
 php tests/run.php
 ```
 
-GitHub Actions ajaa samat testit PHP-versioilla 8.1, 8.3 ja 8.5 jokaisesta `main`-haaran muutoksesta ja pull requestista. Se rakentaa myös asennettavan zip-paketin, jonka voi ladata ajon artifaktina.
+GitHub Actions ajaa samat testit PHP-versioilla 8.4 ja 8.5 jokaisesta `main`-haaran muutoksesta ja pull requestista. Se rakentaa myös asennettavan zip-paketin, jonka voi ladata ajon artifaktina.
 
 Hakemistorakenne:
 
