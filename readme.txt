@@ -4,7 +4,7 @@ Tags: login, logo, branding
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -41,6 +41,10 @@ The language menu at the bottom of the login page comes from WordPress, not from
 Updates come from the GitHub releases and show up on the WordPress Updates page like any other plugin update.
 
 == Changelog ==
+
+= 2.0.1 =
+* The plugin is now shown as CircleOne Kirjautumislogo.
+* The plugin description and the readme document the two filters with examples.
 
 = 2.0.0 =
 * The logo height is calculated from the image's proportions, so it no longer needs adjusting by hand. The `circleone_login_logo_height` filter overrides it.
