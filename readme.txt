@@ -1,4 +1,4 @@
-=== CircleOne Login Logo ===
+=== CircleOne Kirjautumislogo ===
 Contributors: teemujonkkari
 Tags: login, logo, branding
 Requires at least: 7.2
@@ -16,10 +16,21 @@ The plugin has no settings. It looks for a media library image whose slug is `lo
 
 The height of the logo follows the image's own proportions: a bitmap image is scaled down to fit the login box (320 pixels wide, at most 200 pixels high) and is never enlarged. An SVG image is scaled, up or down, to fill an area of 320 by 130 pixels. Images whose size WordPress does not know get a height of 130 pixels.
 
-Two filters adjust the result:
+== Hooks ==
 
-* `circleone_login_logo_height` changes the height in pixels.
-* `circleone_login_logo_attachment_id` picks another image, for example the theme's logo.
+Two filters adjust the result. Add them to the theme's `functions.php` or to a plugin of your own.
+
+`circleone_login_logo_attachment_id` picks the image. It receives the attachment id of the `login-logo` image, or 0 when there is none, and returns the attachment id to show. Returning 0 keeps the WordPress logo. This example uses the logo set in the theme customizer when there is no `login-logo` image:
+
+`add_filter( 'circleone_login_logo_attachment_id', fn ( int $attachment_id ): int => $attachment_id ?: (int) get_theme_mod( 'custom_logo' ) );`
+
+`circleone_login_logo_height` changes the height. It receives the calculated height in pixels and the attachment id of the image, and returns the height in pixels:
+
+`add_filter( 'circleone_login_logo_height', fn (): int => 90 );`
+
+The language menu at the bottom of the login page comes from WordPress, not from this plugin. WordPress's own filter hides it:
+
+`add_filter( 'login_display_language_dropdown', '__return_false' );`
 
 == Installation ==
 

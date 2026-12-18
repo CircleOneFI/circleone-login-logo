@@ -170,7 +170,7 @@ test(
 
 		$info = updater()->details( false, 'plugin_information', (object) array( 'slug' => 'circleone-login-logo' ) );
 
-		assert_same( 'CircleOne Login Logo', $info->name );
+		assert_same( 'CircleOne Kirjautumislogo', $info->name );
 		assert_same( '2.1.0', $info->version );
 		assert_same( TEST_PACKAGE, $info->download_link );
 		assert_same( '8.4', $info->requires_php );

@@ -1,4 +1,4 @@
-# CircleOne Login Logo
+# CircleOne Kirjautumislogo
 
 WordPress-lisäosa, joka näyttää kirjautumissivulla sivuston oman logon WordPressin logon tilalla. Lisäosassa ei ole asetuksia: logoksi tulee mediakirjaston kuva, jonka nimi on `login-logo`.
 
@@ -32,23 +32,51 @@ SVG-kuvalla ei ole todellista pikselikokoa. Se skaalataan siksi täyttämään 3
 | SVG, 300 × 60 | 64 px |
 | Koko ei tiedossa | 130 px |
 
-Jos laskettu korkeus ei sovi, sen voi vaihtaa suodattimella teeman `functions.php`-tiedostossa:
+Jos laskettu korkeus ei sovi, sen voi vaihtaa suodattimella `circleone_login_logo_height`, katso [Koukut](#koukut).
+
+## Koukut
+
+Lisäosassa on kaksi suodatinta. Ne lisätään teeman `functions.php`-tiedostoon tai omaan lisäosaan.
+
+| Suodatin | Parametrit | Palauttaa |
+|---|---|---|
+| `circleone_login_logo_attachment_id` | `int $attachment_id`: `login-logo`-kuvan liitetunnus tai 0, jos kuvaa ei ole | logona käytettävän kuvan liitetunnus, 0 jättää WordPressin logon |
+| `circleone_login_logo_height` | `int $height`: laskettu korkeus pikseleinä, `int $attachment_id`: näytettävän kuvan liitetunnus | logon korkeus pikseleinä |
+
+### Sivuston oman logon käyttö
+
+Jos sivustolle on jo asetettu logo teeman mukauttimessa, erillistä `login-logo`-kuvaa ei tarvita. Esimerkki käyttää teeman logoa silloin, kun `login-logo`-kuvaa ei ole:
+
+```php
+add_filter(
+	'circleone_login_logo_attachment_id',
+	fn ( int $attachment_id ): int => $attachment_id ?: (int) get_theme_mod( 'custom_logo' )
+);
+```
+
+### Korkeuden vaihto
 
 ```php
 add_filter( 'circleone_login_logo_height', fn (): int => 90 );
 ```
 
-Suodatin saa toisena parametrinaan kuvan liitetunnuksen.
-
-## Toisen kuvan käyttö
-
-Suodattimella `circleone_login_logo_attachment_id` logoksi voi valita muun kuin `login-logo`-nimisen kuvan. Esimerkki käyttää teeman logoa silloin, kun erillistä kirjautumislogoa ei ole:
+Korkeuden voi asettaa myös kuvakohtaisesti toisen parametrin avulla:
 
 ```php
 add_filter(
-	'circleone_login_logo_attachment_id',
-	fn ( int $id ): int => $id ?: (int) get_theme_mod( 'custom_logo' )
+	'circleone_login_logo_height',
+	fn ( int $height, int $attachment_id ): int => 123 === $attachment_id ? 90 : $height,
+	10,
+	2
 );
+```
+
+### Kielivalikon piilotus
+
+Kirjautumissivun alareunan kielivalikko tulee WordPressistä, ei tästä lisäosasta. Sen saa pois WordPressin omalla suodattimella:
+
+```php
+add_filter( 'login_display_language_dropdown', '__return_false' );
 ```
 
 ## Päivitykset
