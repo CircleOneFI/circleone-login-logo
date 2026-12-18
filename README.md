@@ -1,6 +1,8 @@
 # CircleOne Kirjautumislogo
 
-WordPress-lisäosa, joka näyttää kirjautumissivulla sivuston oman logon WordPressin logon tilalla. Lisäosassa ei ole asetuksia: logoksi tulee mediakirjaston kuva, jonka nimi on `login-logo`.
+WordPress-lisäosa, joka tekee kirjautumissivusta tunnistettavan: WordPressin logon tilalla näkyy sivuston oma logo, joten näet aina, mille sivustolle olet kirjautumassa. Se helpottaa käyttöä ja parantaa turvallisuutta, koska tunnukset eivät päädy vahingossa väärälle sivustolle.
+
+Lisäosassa ei ole asetuksia: logoksi tulee mediakirjaston kuva, jonka nimi on `login-logo`.
 
 ## Käyttö
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       CircleOne Kirjautumislogo
  * Plugin URI:        https://github.com/CircleOneFI/circleone-login-logo
- * Description:       Näyttää kirjautumissivulla sivuston oman logon. Lataa mediakirjastoon kuva nimellä login-logo, muuta ei tarvita.
+ * Description:       Tekee kirjautumissivusta tunnistettavan sivuston omalla logolla: näet aina, mille sivustolle olet kirjautumassa. Se helpottaa käyttöä ja parantaa turvallisuutta. Lataa mediakirjastoon kuva nimellä login-logo, muuta ei tarvita.
  * Version:           2.0.2
  * Requires at least: 7.2
  * Requires PHP:      8.4

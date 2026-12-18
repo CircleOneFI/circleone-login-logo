@@ -8,9 +8,11 @@ Stable tag: 2.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Shows your own logo on the WordPress login page. Upload an image named login-logo to the media library and that is it.
+Brands the login page with your own logo, so you always know which site you are signing in to.
 
 == Description ==
+
+A login page that carries the site's own logo is easy to recognise: you always know which site you are signing in to. That makes the page easier to use and safer, because credentials do not end up on the wrong site by mistake.
 
 The plugin has no settings. It looks for a media library image whose slug is `login-logo` and shows it on the login page in place of the WordPress logo. The logo links to the site's front page.
 
@@ -43,7 +45,7 @@ Updates come from the GitHub releases and show up on the WordPress Updates page 
 == Changelog ==
 
 = 2.0.2 =
-* The plugin description in the plugin list is short again. The filters are documented in the readme.
+* New plugin description. The filters are documented in the readme, not in the description.
 
 = 2.0.1 =
 * The plugin is now shown as CircleOne Kirjautumislogo.
