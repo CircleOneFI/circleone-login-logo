@@ -4,7 +4,7 @@ Tags: login, logo, branding
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ Two filters adjust the result. Add them to the theme's `functions.php`.
 Updates come from the GitHub releases and show up on the WordPress Updates page like any other plugin update.
 
 == Changelog ==
+
+= 2.1.1 =
+* Shorter readme: the note about the language menu of the login page is removed, because it is not this plugin's subject. No changes to how the plugin works.
 
 = 2.1.0 =
 * The plugin's name and description are written in English and shipped with a Finnish translation. A user whose language is Finnish still sees "CircleOne Kirjautumislogo" and the Finnish description in the plugin list. Others see "CircleOne Login Logo" and an English description.
