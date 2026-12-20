@@ -38,7 +38,7 @@ If the calculated height does not suit, it can be changed with the filter `circl
 
 ## Hooks
 
-The plugin has two filters. Add them to the theme's `functions.php` or to a plugin of your own.
+The plugin has two filters. Add them to the theme's `functions.php`.
 
 | Filter | Parameters | Returns |
 |---|---|---|
@@ -73,23 +73,11 @@ add_filter(
 );
 ```
 
-### Hiding the language switcher
-
-The language switcher at the bottom of the login page comes from WordPress, not from this plugin. WordPress's own filter removes it:
-
-```php
-add_filter( 'login_display_language_dropdown', '__return_false' );
-```
-
 ## Updates
 
 The plugin gets its updates from the GitHub releases of this repository. A new version shows up on the WordPress Updates page like any other plugin update and can be installed from there.
 
 The plugin asks the GitHub API for the latest release when WordPress checks for updates. The answer is kept for an hour. "Check again" on the Updates page clears it at once.
-
-## Languages
-
-The plugin has no screens of its own, so the only texts an administrator sees are its name and description in the plugin list. They are written in English in the plugin header, and `languages/` holds a Finnish translation. WordPress picks the language from the user's profile: a user whose language is Finnish sees the name **CircleOne Kirjautumislogo**, others see **CircleOne Login Logo**.
 
 ## Development
 

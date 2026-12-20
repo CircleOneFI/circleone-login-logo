@@ -20,7 +20,7 @@ The height of the logo follows the image's own proportions: a bitmap image is sc
 
 == Hooks ==
 
-Two filters adjust the result. Add them to the theme's `functions.php` or to a plugin of your own.
+Two filters adjust the result. Add them to the theme's `functions.php`.
 
 `circleone_login_logo_attachment_id` picks the image. It receives the attachment id of the `login-logo` image, or 0 when there is none, and returns the attachment id to show. Returning 0 keeps the WordPress logo. This example uses the logo set in the theme customizer when there is no `login-logo` image:
 
@@ -29,10 +29,6 @@ Two filters adjust the result. Add them to the theme's `functions.php` or to a p
 `circleone_login_logo_height` changes the height. It receives the calculated height in pixels and the attachment id of the image, and returns the height in pixels:
 
 `add_filter( 'circleone_login_logo_height', fn (): int => 90 );`
-
-The language menu at the bottom of the login page comes from WordPress, not from this plugin. WordPress's own filter hides it:
-
-`add_filter( 'login_display_language_dropdown', '__return_false' );`
 
 == Installation ==
 
