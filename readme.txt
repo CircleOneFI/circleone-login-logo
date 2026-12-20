@@ -1,10 +1,10 @@
-=== CircleOne Kirjautumislogo ===
+=== CircleOne Login Logo ===
 Contributors: teemujonkkari
 Tags: login, logo, branding
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.0.2
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -43,6 +43,10 @@ The language menu at the bottom of the login page comes from WordPress, not from
 Updates come from the GitHub releases and show up on the WordPress Updates page like any other plugin update.
 
 == Changelog ==
+
+= 2.1.0 =
+* The plugin's name and description are written in English and shipped with a Finnish translation. A user whose language is Finnish still sees "CircleOne Kirjautumislogo" and the Finnish description in the plugin list. Others see "CircleOne Login Logo" and an English description.
+* The README is in English.
 
 = 2.0.2 =
 * New plugin description. The filters are documented in the readme, not in the description.

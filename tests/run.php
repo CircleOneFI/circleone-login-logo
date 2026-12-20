@@ -39,6 +39,7 @@ function assert_contains( string $needle, string $haystack ): void {
 
 require __DIR__ . '/test-logo.php';
 require __DIR__ . '/test-updater.php';
+require __DIR__ . '/test-translations.php';
 
 echo "\n{$results['passed']} passed, {$results['failed']} failed\n";
 exit( $results['failed'] > 0 ? 1 : 0 );

@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       CircleOne Kirjautumislogo
+ * Plugin Name:       CircleOne Login Logo
  * Plugin URI:        https://github.com/CircleOneFI/circleone-login-logo
- * Description:       Tekee kirjautumissivusta tunnistettavan sivuston omalla logolla: näet aina, mille sivustolle olet kirjautumassa. Se helpottaa käyttöä ja parantaa turvallisuutta. Lataa mediakirjastoon kuva nimellä login-logo, muuta ei tarvita.
- * Version:           2.0.2
+ * Description:       Makes the login page recognisable with the site's own logo: you always see which site you are signing in to. It makes the site easier to use and safer. Upload an image named login-logo to the media library, nothing else is needed.
+ * Version:           2.1.0
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            CircleOne
@@ -11,6 +11,7 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       circleone-login-logo
+ * Domain Path:       /languages
  * Update URI:        https://github.com/CircleOneFI/circleone-login-logo
  *
  * Copyright (C) 2018-2026 CircleOne / Teemu Jönkkäri

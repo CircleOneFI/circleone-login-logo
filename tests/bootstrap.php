@@ -126,7 +126,7 @@ function plugin_basename( string $file ): string {
 
 function get_plugin_data( string $file, bool $markup = true, bool $translate = true ): array {
 	return array(
-		'Name'        => 'CircleOne Kirjautumislogo',
+		'Name'        => 'CircleOne Login Logo',
 		'Author'      => 'CircleOne',
 		'Description' => 'Logo <kirjautumissivulle>.',
 		'RequiresWP'  => '7.2',
