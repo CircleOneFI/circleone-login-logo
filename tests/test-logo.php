@@ -92,6 +92,48 @@ test(
 );
 
 test(
+	'logo: an image uploaded by a user who is not an administrator is not shown',
+	function (): void {
+		WP_Stub::$posts   = array( 12 );
+		WP_Stub::$images  = array( 12 => array( 'https://example.test/wp-content/uploads/login-logo.png', 640, 200 ) );
+		WP_Stub::$authors = array( 12 => 5 );
+
+		assert_same( '', logo_css() );
+	}
+);
+
+test(
+	'logo: the attachment filter gets 0 for an image not uploaded by an administrator',
+	function (): void {
+		WP_Stub::$posts   = array( 12 );
+		WP_Stub::$authors = array( 12 => 5 );
+		$seen             = null;
+		add_filter(
+			'circleone_login_logo_attachment_id',
+			function ( int $attachment_id ) use ( &$seen ): int {
+				$seen = $attachment_id;
+				return $attachment_id;
+			}
+		);
+
+		logo_css();
+		assert_same( 0, $seen );
+	}
+);
+
+test(
+	'logo: an image uploaded by another administrator is shown',
+	function (): void {
+		WP_Stub::$posts   = array( 12 );
+		WP_Stub::$images  = array( 12 => array( 'https://example.test/wp-content/uploads/login-logo.png', 640, 200 ) );
+		WP_Stub::$authors = array( 12 => 7 );
+		WP_Stub::$admins  = array( 1, 7 );
+
+		assert_contains( 'login-logo.png', logo_css() );
+	}
+);
+
+test(
 	'logo: the image is set as the login page logo with a height from its proportions',
 	function (): void {
 		WP_Stub::$posts  = array( 12 );

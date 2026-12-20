@@ -156,7 +156,10 @@ final class GitHub_Updater {
 			return null;
 		}
 
-		$package = $this->package_url( is_array( $data['assets'] ?? null ) ? $data['assets'] : array() );
+		$package = $this->package_url(
+			(string) $data['tag_name'],
+			is_array( $data['assets'] ?? null ) ? $data['assets'] : array()
+		);
 		if ( '' === $package ) {
 			return null;
 		}
@@ -174,16 +177,25 @@ final class GitHub_Updater {
 	 * Download address of the release's plugin zip. GitHub's automatic source
 	 * archives are not used: their top folder is named after the tag, which
 	 * would move the plugin to a new folder and deactivate it.
+	 *
+	 * Only the zip of this repository's release with the given tag is accepted,
+	 * so the package is the one for the version that was checked. GitHub treats
+	 * the owner and repository names case-insensitively, so they are compared
+	 * that way.
+	 *
+	 * @param string $tag    The release's tag, already checked to be a version number.
+	 * @param array  $assets The release's files as GitHub lists them.
 	 */
-	private function package_url( array $assets ): string {
-		$wanted = basename( $this->repo ) . '.zip';
+	private function package_url( string $tag, array $assets ): string {
+		$wanted   = basename( $this->repo ) . '.zip';
+		$expected = 'https://github.com/' . $this->repo . '/releases/download/' . $tag . '/' . $wanted;
 
 		foreach ( $assets as $asset ) {
 			if ( ! is_array( $asset ) || ( $asset['name'] ?? '' ) !== $wanted ) {
 				continue;
 			}
 			$url = (string) ( $asset['browser_download_url'] ?? '' );
-			if ( str_starts_with( $url, 'https://github.com/' ) ) {
+			if ( 0 === strcasecmp( $url, $expected ) ) {
 				return $url;
 			}
 		}

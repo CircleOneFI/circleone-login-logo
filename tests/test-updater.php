@@ -14,14 +14,15 @@ function updater(): GitHub_Updater {
  * A response like the one GitHub gives for releases/latest.
  */
 function release_response( array $release = array(), int $code = 200 ): array {
+	$tag      = $release['tag_name'] ?? 'v2.1.0';
 	$release += array(
-		'tag_name'     => 'v2.1.0',
+		'tag_name'     => $tag,
 		'body'         => 'Korjattu <logo>.',
 		'published_at' => '2026-12-18T10:00:00Z',
 		'assets'       => array(
 			array(
 				'name'                 => 'circleone-login-logo.zip',
-				'browser_download_url' => TEST_PACKAGE,
+				'browser_download_url' => 'https://github.com/' . TEST_REPO . '/releases/download/' . $tag . '/circleone-login-logo.zip',
 			),
 		),
 	);
@@ -137,6 +138,68 @@ test(
 		);
 
 		assert_same( false, updater()->check( false, array(), TEST_PLUGIN_BASE ) );
+	}
+);
+
+test(
+	'updater: a zip from another repository on github.com is ignored',
+	function (): void {
+		WP_Stub::$http = array(
+			release_response(
+				array(
+					'assets' => array(
+						array(
+							'name'                 => 'circleone-login-logo.zip',
+							'browser_download_url' => 'https://github.com/someone-else/circleone-login-logo/releases/download/v2.1.0/circleone-login-logo.zip',
+						),
+					),
+				)
+			),
+		);
+
+		assert_same( false, updater()->check( false, array(), TEST_PLUGIN_BASE ) );
+	}
+);
+
+test(
+	'updater: a zip from another release than the latest is ignored',
+	function (): void {
+		WP_Stub::$http = array(
+			release_response(
+				array(
+					'tag_name' => 'v2.2.0',
+					'assets'   => array(
+						array(
+							'name'                 => 'circleone-login-logo.zip',
+							'browser_download_url' => TEST_PACKAGE,
+						),
+					),
+				)
+			),
+		);
+
+		assert_same( false, updater()->check( false, array(), TEST_PLUGIN_BASE ) );
+	}
+);
+
+test(
+	'updater: the owner and repository names are compared without regard to case',
+	function (): void {
+		$package       = 'https://github.com/circleonefi/circleone-login-logo/releases/download/v2.1.0/circleone-login-logo.zip';
+		WP_Stub::$http = array(
+			release_response(
+				array(
+					'assets' => array(
+						array(
+							'name'                 => 'circleone-login-logo.zip',
+							'browser_download_url' => $package,
+						),
+					),
+				)
+			),
+		);
+
+		assert_same( $package, updater()->check( false, array(), TEST_PLUGIN_BASE )['package'] );
 	}
 );
 

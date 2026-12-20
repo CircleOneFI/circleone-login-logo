@@ -20,6 +20,10 @@ final class WP_Stub {
 	public static array $images = array();
 	/** Attachment id => MIME type, for those that are not PNG. */
 	public static array $mime_types = array();
+	/** Attachment id => id of the user who uploaded it, for those not uploaded by user 1. */
+	public static array $authors = array();
+	/** Ids of the users who can manage options. User 1 is the administrator. */
+	public static array $admins = array( 1 );
 	/** Style handle => list of inline CSS. */
 	public static array $inline     = array();
 	public static array $transients = array();
@@ -37,6 +41,8 @@ final class WP_Stub {
 		self::$queries    = array();
 		self::$images     = array();
 		self::$mime_types = array();
+		self::$authors    = array();
+		self::$admins     = array( 1 );
 		self::$inline     = array();
 		self::$transients = array();
 		self::$http       = array();
@@ -93,6 +99,14 @@ function wp_get_attachment_image_src( int $attachment_id, string $size = 'thumbn
 
 function get_post_mime_type( int $post_id ): string|false {
 	return WP_Stub::$mime_types[ $post_id ] ?? 'image/png';
+}
+
+function get_post_field( string $field, int $post_id ): string {
+	return 'post_author' === $field ? (string) ( WP_Stub::$authors[ $post_id ] ?? 1 ) : '';
+}
+
+function user_can( int $user_id, string $capability ): bool {
+	return 'manage_options' === $capability && in_array( $user_id, WP_Stub::$admins, true );
 }
 
 function esc_url_raw( string $url ): string {

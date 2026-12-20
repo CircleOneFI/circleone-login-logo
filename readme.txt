@@ -14,7 +14,7 @@ Brands the login page with your own logo, so you always know which site you are 
 
 A login page that carries the site's own logo is easy to recognise: you always know which site you are signing in to. That makes the page easier to use and safer, because credentials do not end up on the wrong site by mistake.
 
-The plugin has no settings. It looks for a media library image whose slug is `login-logo` and shows it on the login page in place of the WordPress logo. The logo links to the site's front page.
+The plugin has no settings. It looks for a media library image whose slug is `login-logo`, uploaded by an administrator, and shows it on the login page in place of the WordPress logo. The logo links to the site's front page.
 
 The height of the logo follows the image's own proportions: a bitmap image is scaled down to fit the login box (320 pixels wide, at most 200 pixels high) and is never enlarged. An SVG image is scaled, up or down, to fill an area of 320 by 130 pixels. Images whose size WordPress does not know get a height of 130 pixels.
 
@@ -22,7 +22,7 @@ The height of the logo follows the image's own proportions: a bitmap image is sc
 
 Two filters adjust the result. Add them to the theme's `functions.php`.
 
-`circleone_login_logo_attachment_id` picks the image. It receives the attachment id of the `login-logo` image, or 0 when there is none, and returns the attachment id to show. Returning 0 keeps the WordPress logo. This example uses the logo set in the theme customizer when there is no `login-logo` image:
+`circleone_login_logo_attachment_id` picks the image. It receives the attachment id of the `login-logo` image uploaded by an administrator, or 0 when there is none, and returns the attachment id to show. Returning 0 keeps the WordPress logo. This example uses the logo set in the theme customizer when there is no `login-logo` image:
 
 `add_filter( 'circleone_login_logo_attachment_id', fn ( int $attachment_id ): int => $attachment_id ?: (int) get_theme_mod( 'custom_logo' ) );`
 
@@ -34,7 +34,7 @@ Two filters adjust the result. Add them to the theme's `functions.php`.
 
 1. Download `circleone-login-logo.zip` from the latest release at https://github.com/CircleOneFI/circleone-login-logo/releases and install it in Plugins > Add New > Upload Plugin.
 2. Activate the plugin.
-3. Upload your logo to the media library with the file name `login-logo`, for example `login-logo.png`.
+3. As an administrator, upload your logo to the media library with the file name `login-logo`, for example `login-logo.png`.
 
 Updates come from the GitHub releases and show up on the WordPress Updates page like any other plugin update.
 

@@ -2,15 +2,17 @@
 
 A WordPress plugin that makes the login page recognisable: the site's own logo is shown in place of the WordPress logo, so you always see which site you are signing in to. It makes the site easier to use and safer, because credentials do not end up on the wrong site by mistake.
 
-The plugin has no settings: the logo is the media library image whose name is `login-logo`.
+The plugin has no settings: the logo is the media library image whose name is `login-logo`, uploaded by an administrator.
 
 ## Usage
 
 1. Download `circleone-login-logo.zip` from the [latest release](https://github.com/CircleOneFI/circleone-login-logo/releases/latest) and install it under Plugins > Add Plugin > Upload Plugin.
 2. Activate the plugin.
-3. Upload the logo to the media library with the file name `login-logo`, for example `login-logo.png`.
+3. As an administrator, upload the logo to the media library with the file name `login-logo`, for example `login-logo.png`.
 
 The logo links to the front page of the site, and the text of the link is the name of the site. If there is no `login-logo` image, the login page shows the WordPress logo.
+
+Only an image uploaded by a user who can manage the site's settings (an administrator) is used. Authors can upload images too, but the logo is shown to everyone who signs in, so an image they upload with this name is ignored.
 
 The image is found by its slug. If you upload a new image with the same file name, WordPress gives it the slug `login-logo-2`, and the plugin keeps using the old image. So delete the old image before you upload a new one.
 
@@ -42,7 +44,7 @@ The plugin has two filters. Add them to the theme's `functions.php`.
 
 | Filter | Parameters | Returns |
 |---|---|---|
-| `circleone_login_logo_attachment_id` | `int $attachment_id`: the attachment ID of the `login-logo` image, or 0 when there is none | the attachment ID of the image to use as the logo, 0 leaves the WordPress logo |
+| `circleone_login_logo_attachment_id` | `int $attachment_id`: the attachment ID of the `login-logo` image uploaded by an administrator, or 0 when there is none | the attachment ID of the image to use as the logo, 0 leaves the WordPress logo |
 | `circleone_login_logo_height` | `int $height`: the calculated height in pixels, `int $attachment_id`: the attachment ID of the image shown | the height of the logo in pixels |
 
 ### Using the site's own logo

@@ -52,6 +52,9 @@ require_once __DIR__ . '/includes/class-github-updater.php';
 
 /**
  * The attachment to show, or 0 when there is none.
+ *
+ * Only an image uploaded by an administrator counts. Authors can upload images
+ * too, and the logo is shown to everyone who signs in, administrators included.
  */
 function logo_attachment_id(): int {
 	$ids = get_posts(
@@ -66,12 +69,17 @@ function logo_attachment_id(): int {
 		)
 	);
 
+	$attachment_id = (int) ( $ids[0] ?? 0 );
+	if ( $attachment_id > 0 && ! user_can( (int) get_post_field( 'post_author', $attachment_id ), 'manage_options' ) ) {
+		$attachment_id = 0;
+	}
+
 	/**
 	 * Filters which attachment is used as the login logo.
 	 *
-	 * @param int $attachment_id The image named login-logo, or 0 when there is none.
+	 * @param int $attachment_id The image named login-logo uploaded by an administrator, or 0 when there is none.
 	 */
-	return (int) apply_filters( 'circleone_login_logo_attachment_id', (int) ( $ids[0] ?? 0 ) );
+	return (int) apply_filters( 'circleone_login_logo_attachment_id', $attachment_id );
 }
 
 /**
