@@ -31,6 +31,8 @@ final class WP_Stub {
 	public static array $http = array();
 	/** Addresses wp_remote_get() was asked for. */
 	public static array $requests = array();
+	/** The WordPress the site runs. */
+	public static string $wp_version = '7.2';
 
 	/**
 	 * Clears everything a test may have set. Hooks the plugin registered when
@@ -47,6 +49,7 @@ final class WP_Stub {
 		self::$transients = array();
 		self::$http       = array();
 		self::$requests   = array();
+		self::$wp_version = '7.2';
 		foreach ( array_keys( self::$hooks ) as $hook ) {
 			if ( str_starts_with( $hook, 'circleone_' ) ) {
 				unset( self::$hooks[ $hook ] );
@@ -131,11 +134,27 @@ function home_url( string $path = '' ): string {
 }
 
 function get_bloginfo( string $show = '' ): string {
+	if ( 'version' === $show ) {
+		return WP_Stub::$wp_version;
+	}
 	return 'name' === $show ? 'Esimerkkikunta' : '';
 }
 
 function plugin_basename( string $file ): string {
 	return basename( dirname( $file ) ) . '/' . basename( $file );
+}
+
+/**
+ * Reads header fields from the top of a file, as WordPress does.
+ */
+function get_file_data( string $file, array $headers ): array {
+	$top  = (string) file_get_contents( $file, false, null, 0, 8192 );
+	$data = array();
+	foreach ( $headers as $key => $header ) {
+		$found        = preg_match( '/^[ \t\/*#@]*' . preg_quote( $header, '/' ) . ':(.*)$/mi', $top, $match );
+		$data[ $key ] = $found ? trim( $match[1] ) : '';
+	}
+	return $data;
 }
 
 function get_plugin_data( string $file, bool $markup = true, bool $translate = true ): array {
