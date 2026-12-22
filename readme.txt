@@ -4,7 +4,7 @@ Tags: login, logo, branding
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.2.0
+Stable tag: 2.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ Two filters adjust the result. Add them to the theme's `functions.php`.
 Updates come from the GitHub releases and show up on the WordPress Updates page like any other plugin update.
 
 == Changelog ==
+
+= 2.2.1 =
+* WordPress's Updates page and the "View details" window now show which WordPress and PHP the plugin requires and which WordPress it is tested with.
 
 = 2.2.0 =
 * Only an image uploaded by an administrator is used as the logo. Authors can upload images too, but the logo is shown to everyone who signs in. If an editor or another user who is not an administrator uploaded the current login-logo image, the WordPress logo comes back after this update: delete the image and upload it again as an administrator.
