@@ -4,7 +4,7 @@ Tags: login, logo, branding
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.2.1
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -39,6 +39,9 @@ Two filters adjust the result. Add them to the theme's `functions.php`.
 Updates come from the GitHub releases and show up on the WordPress Updates page like any other plugin update.
 
 == Changelog ==
+
+= 2.3.0 =
+* Updates are installed only when their zip carries the maintainer's signature for that release, checked over the downloaded file before WordPress installs it. A release without a signature is not offered, and the zip of an older release attached to a newer one is refused.
 
 = 2.2.1 =
 * WordPress's Updates page and the "View details" window now show which WordPress and PHP the plugin requires and which WordPress it is tested with.

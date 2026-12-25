@@ -3,7 +3,7 @@
  * Plugin Name:       CircleOne Login Logo
  * Plugin URI:        https://github.com/CircleOneFI/circleone-login-logo
  * Description:       Makes the login page recognisable with the site's own logo: you always see which site you are signing in to. It makes the site easier to use and safer. Upload an image named login-logo to the media library, nothing else is needed.
- * Version:           2.2.1
+ * Version:           2.3.0
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            CircleOne
