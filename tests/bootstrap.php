@@ -202,6 +202,9 @@ function wp_remote_get( string $url, array $args = array() ): array|WP_Error {
  * The files are named circleone-download-*, so a test can see none is left.
  */
 function download_url( string $url, int $timeout = 300 ): string|WP_Error {
+	if ( 1 !== preg_match( '#^https?://#i', $url ) ) {
+		return new WP_Error( 'http_request_failed', 'A valid URL was not provided.' ); // As wp_safe_remote_get().
+	}
 	if ( ! isset( WP_Stub::$downloads[ $url ] ) ) {
 		return new WP_Error( 'http_404', 'Not Found' );
 	}
