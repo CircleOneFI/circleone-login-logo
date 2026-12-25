@@ -31,6 +31,8 @@ final class WP_Stub {
 	public static array $http = array();
 	/** Addresses wp_remote_get() was asked for. */
 	public static array $requests = array();
+	/** Address => body that download_url() saves in a temporary file. */
+	public static array $downloads = array();
 	/** The WordPress the site runs. */
 	public static string $wp_version = '7.2';
 
@@ -49,6 +51,7 @@ final class WP_Stub {
 		self::$transients = array();
 		self::$http       = array();
 		self::$requests   = array();
+		self::$downloads  = array();
 		self::$wp_version = '7.2';
 		foreach ( array_keys( self::$hooks ) as $hook ) {
 			if ( str_starts_with( $hook, 'circleone_' ) ) {
@@ -68,7 +71,15 @@ final class WP_Stub {
 }
 
 class WP_Error {
-	public function __construct( public string $code = '' ) {}
+	public function __construct( public string $code = '', public string $message = '' ) {}
+
+	public function get_error_code(): string {
+		return $this->code;
+	}
+}
+
+function __( string $text, string $domain = 'default' ): string {
+	return $text;
 }
 
 function is_wp_error( mixed $thing ): bool {
@@ -184,6 +195,25 @@ function delete_site_transient( string $key ): bool {
 function wp_remote_get( string $url, array $args = array() ): array|WP_Error {
 	WP_Stub::$requests[] = $url;
 	return array_shift( WP_Stub::$http ) ?? new WP_Error( 'http_request_failed' );
+}
+
+/**
+ * Like WordPress: the body of the address in a temporary file, or a WP_Error.
+ * The files are named circleone-download-*, so a test can see none is left.
+ */
+function download_url( string $url, int $timeout = 300 ): string|WP_Error {
+	if ( ! isset( WP_Stub::$downloads[ $url ] ) ) {
+		return new WP_Error( 'http_404', 'Not Found' );
+	}
+	$file = sys_get_temp_dir() . '/circleone-download-' . bin2hex( random_bytes( 6 ) ) . '.tmp';
+	file_put_contents( $file, WP_Stub::$downloads[ $url ] );
+	return $file;
+}
+
+function wp_delete_file( string $file ): void {
+	if ( is_file( $file ) ) {
+		unlink( $file );
+	}
 }
 
 function wp_remote_retrieve_response_code( array|WP_Error $response ): int|string {

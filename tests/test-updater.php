@@ -6,8 +6,14 @@ const TEST_REPO        = 'CircleOneFI/circleone-login-logo';
 const TEST_PLUGIN_BASE = 'circleone-login-logo/circleone-login-logo.php';
 const TEST_PACKAGE     = 'https://github.com/CircleOneFI/circleone-login-logo/releases/download/v2.1.0/circleone-login-logo.zip';
 
+/** A file of tests/fixtures/signature: bytes signed with ssh-keygen -Y sign and a throwaway key. */
+function signature_fixture( string $name ): string {
+	return (string) file_get_contents( __DIR__ . '/fixtures/signature/' . $name );
+}
+
+/** An updater that trusts the throwaway key of the fixtures instead of the maintainer's. */
 function updater(): GitHub_Updater {
-	return new GitHub_Updater( TEST_PLUGIN_FILE, TEST_REPO );
+	return new GitHub_Updater( TEST_PLUGIN_FILE, TEST_REPO, array( signature_fixture( 'release.pub' ) ) );
 }
 
 /**
@@ -23,6 +29,10 @@ function release_response( array $release = array(), int $code = 200 ): array {
 			array(
 				'name'                 => 'circleone-login-logo.zip',
 				'browser_download_url' => 'https://github.com/' . TEST_REPO . '/releases/download/' . $tag . '/circleone-login-logo.zip',
+			),
+			array(
+				'name'                 => 'circleone-login-logo.zip.sig',
+				'browser_download_url' => 'https://github.com/' . TEST_REPO . '/releases/download/' . $tag . '/circleone-login-logo.zip.sig',
 			),
 		),
 	);
@@ -279,12 +289,47 @@ test(
 							'name'                 => 'circleone-login-logo.zip',
 							'browser_download_url' => $package,
 						),
+						array(
+							'name'                 => 'circleone-login-logo.zip.sig',
+							'browser_download_url' => $package . '.sig',
+						),
 					),
 				)
 			),
 		);
 
 		assert_same( $package, updater()->check( false, array(), TEST_PLUGIN_BASE )['package'] );
+	}
+);
+
+test(
+	'updater: a release without the maintainer\'s signature, or with one from another release, is not offered',
+	function (): void {
+		$zip = array(
+			'name'                 => 'circleone-login-logo.zip',
+			'browser_download_url' => TEST_PACKAGE,
+		);
+		foreach ( array(
+			'no signature'                    => array( $zip ),
+			'signature of another release'    => array(
+				$zip,
+				array(
+					'name'                 => 'circleone-login-logo.zip.sig',
+					'browser_download_url' => 'https://github.com/CircleOneFI/circleone-login-logo/releases/download/v2.0.0/circleone-login-logo.zip.sig',
+				),
+			),
+			'signature of another repository' => array(
+				$zip,
+				array(
+					'name'                 => 'circleone-login-logo.zip.sig',
+					'browser_download_url' => 'https://github.com/someone-else/circleone-login-logo/releases/download/v2.1.0/circleone-login-logo.zip.sig',
+				),
+			),
+		) as $what => $assets ) {
+			WP_Stub::$transients = array();
+			WP_Stub::$http       = array( release_response( array( 'assets' => $assets ) ) );
+			assert_same( false, updater()->check( false, array(), TEST_PLUGIN_BASE ), $what );
+		}
 	}
 );
 
@@ -345,5 +390,175 @@ test(
 		assert_same( true, in_array( 'update_plugins_github.com', $hooks, true ) );
 		assert_same( true, in_array( 'plugins_api', $hooks, true ) );
 		assert_same( true, in_array( 'delete_site_transient_update_plugins', $hooks, true ) );
+		assert_same( true, in_array( 'upgrader_pre_download', $hooks, true ) );
+	}
+);
+
+test(
+	'signature: one ssh-keygen made with the release key over these bytes for this release is valid',
+	function (): void {
+		$file = __DIR__ . '/fixtures/signature/payload.bin';
+		$keys = array( signature_fixture( 'release.pub' ) );
+
+		assert_same( true, GitHub_Updater::verify_signature( $file, signature_fixture( 'release.sig' ), $keys, 'v2.1.0' ) );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'release.sig' ), $keys, 'v2.2.0' ), 'the zip of v2.1.0 attached to another release' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'other-release.sig' ), $keys, 'v2.1.0' ), 'signed for another release' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'other-plugin.sig' ), $keys, 'v2.1.0' ), 'signed for another plugin with the same key' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'other-key.sig' ), $keys, 'v2.1.0' ), 'another key' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'wrong-namespace.sig' ), $keys, 'v2.1.0' ), 'signed for another purpose' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, '', $keys, 'v2.1.0' ), 'no signature' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, "-----BEGIN SSH SIGNATURE-----\nU1NIU0lH\n-----END SSH SIGNATURE-----", $keys, 'v2.1.0' ), 'a broken signature' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'release.sig' ), array(), 'v2.1.0' ), 'no trusted key' );
+
+		$changed = tempnam( sys_get_temp_dir(), 'circleone' );
+		file_put_contents( $changed, file_get_contents( $file ) . 'x' );
+		assert_same( false, GitHub_Updater::verify_signature( $changed, signature_fixture( 'release.sig' ), $keys, 'v2.1.0' ), 'changed bytes' );
+		unlink( $changed );
+	}
+);
+
+/** The armored signature of a fixture with its decoded bytes changed by $change. */
+function changed_signature( string $name, callable $change ): string {
+	$blob = base64_decode( (string) preg_replace( '/-----(BEGIN|END) SSH SIGNATURE-----|\s+/', '', signature_fixture( $name ) ), true );
+	return "-----BEGIN SSH SIGNATURE-----\n" . chunk_split( base64_encode( $change( $blob ) ), 70, "\n" ) . "-----END SSH SIGNATURE-----\n";
+}
+
+test(
+	'signature: a signature with extra bytes or an unknown hash algorithm is refused',
+	function (): void {
+		$file = __DIR__ . '/fixtures/signature/payload.bin';
+		$keys = array( signature_fixture( 'release.pub' ) );
+
+		assert_same( true, GitHub_Updater::verify_signature( $file, changed_signature( 'release.sig', static fn( string $blob ): string => $blob ), $keys, 'v2.1.0' ), 'unchanged' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, changed_signature( 'release.sig', static fn( string $blob ): string => $blob . "\0\0\0\0" ), $keys, 'v2.1.0' ), 'extra bytes' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, changed_signature( 'release.sig', static fn( string $blob ): string => str_replace( "\0\0\0\x06sha512", "\0\0\0\x06nohash", $blob ) ), $keys, 'v2.1.0' ), 'unknown algorithm' );
+	}
+);
+
+test(
+	'signature: without sodium nothing is accepted',
+	function (): void {
+		$check = 'define( "ABSPATH", "/" ); require $argv[1]; exit( CircleOne\LoginLogo\GitHub_Updater::verify_signature( $argv[2], (string) file_get_contents( $argv[3] ), array( (string) file_get_contents( $argv[4] ) ), "v2.1.0" ) ? 0 : 1 );';
+		$run   = static function ( string $ini ) use ( $check ): int {
+			$command = escapeshellarg( PHP_BINARY ) . ' ' . $ini . ' -r ' . escapeshellarg( $check );
+			foreach ( array( dirname( __DIR__ ) . '/includes/class-github-updater.php', __DIR__ . '/fixtures/signature/payload.bin', __DIR__ . '/fixtures/signature/release.sig', __DIR__ . '/fixtures/signature/release.pub' ) as $arg ) {
+				$command .= ' ' . escapeshellarg( $arg );
+			}
+			exec( $command, $output, $code );
+			return $code;
+		};
+
+		assert_same( 0, $run( '' ), 'with sodium' );
+		assert_same( 1, $run( '-d disable_functions=sodium_crypto_sign_verify_detached' ), 'without sodium' );
+	}
+);
+
+test(
+	'signature: the plugin trusts at least one Ed25519 release key',
+	function (): void {
+		assert_same( true, count( GitHub_Updater::RELEASE_KEYS ) > 0 );
+		foreach ( GitHub_Updater::RELEASE_KEYS as $key ) {
+			$blob = base64_decode( explode( ' ', $key )[1] ?? '', true );
+			assert_same( true, str_starts_with( $key, 'ssh-ed25519 ' ) && is_string( $blob ) && 51 === strlen( $blob ) && str_starts_with( $blob, "\0\0\0\x0bssh-ed25519\0\0\0\x20" ), $key );
+		}
+	}
+);
+
+/**
+ * WordPress downloads the package of an update through upgrader_pre_download
+ * first. The package's address serves the fixture bytes, and <package>.sig
+ * the given signature (or a 404 when it is null).
+ */
+function update_download( string $package, ?string $signature = null, array $hook_extra = array() ): mixed {
+	WP_Stub::$downloads = array( $package => signature_fixture( 'payload.bin' ) );
+	WP_Stub::$http      = array(
+		null === $signature
+			? array(
+				'response' => array( 'code' => 404 ),
+				'body'     => 'Not Found',
+			)
+			: array(
+				'response' => array( 'code' => 200 ),
+				'body'     => $signature,
+			),
+	);
+	return updater()->verify_download( false, $package, null, $hook_extra );
+}
+
+/** Temporary files download_url() has left behind. */
+function downloaded_files(): array {
+	$files = glob( sys_get_temp_dir() . '/circleone-download-*' );
+	return false === $files ? array() : $files;
+}
+
+test(
+	'signature: an update is installed when its zip carries the maintainer\'s signature for its release',
+	function (): void {
+		$file = update_download( TEST_PACKAGE, signature_fixture( 'release.sig' ) );
+
+		assert_same( true, is_string( $file ) && signature_fixture( 'payload.bin' ) === file_get_contents( $file ), 'the downloaded zip is installed' );
+		assert_same( array( TEST_PACKAGE . '.sig' ), WP_Stub::$requests );
+		unlink( $file );
+	}
+);
+
+test(
+	'signature: an update without a valid signature is refused and its download deleted',
+	function (): void {
+		$before = downloaded_files();
+		foreach ( array( 'other-key.sig', 'other-release.sig', 'other-plugin.sig', 'wrong-namespace.sig', null ) as $sig ) {
+			$result = update_download( TEST_PACKAGE, null === $sig ? null : signature_fixture( $sig ) );
+			assert_same( 'circleone_package_signature', is_wp_error( $result ) ? $result->get_error_code() : $result, (string) $sig );
+			assert_same( $before, downloaded_files(), 'the refused zip is deleted' );
+		}
+	}
+);
+
+test(
+	'signature: the signed zip of one release attached to another is refused',
+	function (): void {
+		$before = downloaded_files();
+		$result = update_download( 'https://github.com/CircleOneFI/circleone-login-logo/releases/download/v2.2.0/circleone-login-logo.zip', signature_fixture( 'release.sig' ) );
+
+		assert_same( 'circleone_package_signature', is_wp_error( $result ) ? $result->get_error_code() : $result );
+		assert_same( $before, downloaded_files() );
+	}
+);
+
+test(
+	'signature: a package of this plugin from anywhere but its releases is refused without downloading it',
+	function (): void {
+		foreach ( array(
+			'https://example.test/circleone-login-logo.zip',
+			'https://github.com/someone-else/circleone-login-logo/releases/download/v2.1.0/circleone-login-logo.zip',
+			'https://github.com/CircleOneFI/circleone-login-logo/archive/refs/tags/v2.1.0.zip',
+		) as $package ) {
+			WP_Stub::$requests = array();
+			$result            = update_download( $package, signature_fixture( 'release.sig' ), array( 'plugin' => TEST_PLUGIN_BASE ) );
+			assert_same( 'circleone_package_signature', is_wp_error( $result ) ? $result->get_error_code() : $result, $package );
+			assert_same( array(), WP_Stub::$requests, 'is not even downloaded' );
+		}
+	}
+);
+
+test(
+	'signature: any other file of this repository\'s releases is refused, whichever plugin asks',
+	function (): void {
+		foreach ( array(
+			'https://github.com/CircleOneFI/circleone-login-logo/releases/download/v2.1.0/other.zip',
+			'https://github.com/circleonefi/circleone-login-logo/releases/download/v2.1.0/circleone-login-logo.zip.sig',
+		) as $package ) {
+			$result = update_download( $package, signature_fixture( 'release.sig' ), array( 'plugin' => 'other-plugin/other-plugin.php' ) );
+			assert_same( 'circleone_package_signature', is_wp_error( $result ) ? $result->get_error_code() : $result, $package );
+		}
+	}
+);
+
+test(
+	'signature: the packages of other plugins are left to WordPress',
+	function (): void {
+		assert_same( false, update_download( 'https://downloads.wordpress.org/plugin/akismet.zip', null, array( 'plugin' => 'akismet/akismet.php' ) ) );
+		assert_same( array(), WP_Stub::$requests );
+		assert_same( 'earlier', updater()->verify_download( 'earlier', TEST_PACKAGE, null, array( 'plugin' => TEST_PLUGIN_BASE ) ), 'an earlier filter\'s answer' );
 	}
 );

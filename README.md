@@ -81,6 +81,8 @@ The plugin gets its updates from the GitHub releases of this repository. A new v
 
 The plugin asks the GitHub API for the latest release when WordPress checks for updates. The answer is kept for an hour. "Check again" on the Updates page clears it at once.
 
+An update is installed only when its zip is signed by the maintainer for that very release, see [Releasing a new version](#releasing-a-new-version).
+
 ## Development
 
 The tests run with plain PHP, without WordPress or Composer:
@@ -99,6 +101,7 @@ includes/class-github-updater.php   updates from GitHub releases
 languages/                          Finnish translation of the name and description (.pot, .po, .mo)
 tests/                              tests and stand-ins for WordPress functions
 bin/build-zip.sh                    builds the installable zip
+bin/sign-release.sh                 signs and publishes a draft release
 .github/workflows/                  tests (ci.yml) and release (release.yml)
 ```
 
@@ -121,7 +124,15 @@ git tag v2.1.0
 git push origin main v2.1.0
 ```
 
-The tag starts the release. The workflow checks that the tag matches both version numbers, runs the tests, builds the zip and publishes it as a GitHub release. Installed plugins find the new version at their next update check.
+4. When the Release workflow has finished, sign and publish the release:
+
+```bash
+bin/sign-release.sh v2.1.0
+```
+
+The tag starts the release. The workflow checks that the tag matches both version numbers, runs the tests, builds the zip (`bin/build-zip.sh`) and makes a draft GitHub release of it. The script checks that the tag is the pushed tag on `main`, builds the zip from the tag on your own computer and checks that the draft's zip holds the same files. It signs its own zip with the key git signs commits with (`git config user.signingkey`), replaces the draft's zip with it, attaches the signature as `circleone-login-logo.zip.sig` and publishes the release. Installed plugins find the new version at their next update check.
+
+The plugin offers a release only when it carries both the zip and its signature, and installs the downloaded zip only when the signature was made for that release of this plugin (namespace `circleone-login-logo-release-<tag>`) with a key whose public part is in `GitHub_Updater::RELEASE_KEYS`. The zip of an older version attached to a newer release, or a zip signed for another plugin with the same key, is refused. The signature is checked over the downloaded bytes before WordPress installs them. So write access to the repository alone is not enough to publish an update to the sites.
 
 ## License
 
